@@ -2,11 +2,11 @@
 
 **Konu:** Çevrimiçi oyun davranışlarından oyuncu bağlılığı (engagement) tahmini
 
-40.034 oyuncu kaydını kullanarak oyuncunun bağlılık seviyesini (High / Medium / Low) tahmin eden iki sınıflandırma modelini WEKA ile karşılaştırır. Beykent Üniversitesi Bilgisayar Programcılığı, Veri Madenciliği dersi final projesi (Haziran 2026).
+40.034 oyuncu kaydını kullanarak oyuncunun bağlılık seviyesini (High / Medium / Low) tahmin eden sınıflandırma modellerini karşılaştırır. Ders projesi WEKA ile yapıldı; analiz sonradan Python ve scikit-learn ile yeniden kuruldu ve Random Forest eklendi. Beykent Üniversitesi Bilgisayar Programcılığı, Veri Madenciliği dersi final projesi (Haziran 2026).
 
-**Araçlar:** WEKA 3.8, J48 (C4.5 karar ağacı), Naive Bayes, 10 katlı çapraz doğrulama
+**Araçlar:** Python, pandas, scikit-learn, matplotlib, WEKA 3.8
 
-## Sonuçlar
+## WEKA sonuçları (ders projesi)
 
 | Ölçüt | J48 | Naive Bayes |
 |---|---|---|
@@ -23,7 +23,37 @@ En kalabalık sınıfı (Medium) her zaman tahmin eden bir model %48,39 doğrulu
 
 ![Sadeleştirilmiş J48 karar ağacı](gorseller/karar-agaci.png)
 
-## Yöntem
+## Python sonuçları
+
+Aynı veri, 10 katlı çapraz doğrulama:
+
+| Model | Doğruluk | Kappa | Ağırlıklı F1 | Low recall |
+|---|---|---|---|---|
+| Temel çizgi (hep Medium) | %48,39 | 0,000 | 0,316 | 0,000 |
+| Naive Bayes | %83,79 | 0,734 | 0,835 | 0,677 |
+| **Karar ağacı** | **%90,37** | **0,847** | **0,904** | **0,869** |
+| Random Forest | %90,06 | 0,841 | 0,900 | 0,859 |
+
+- **Random Forest doğruluğu artırmadı.** Aradaki fark çok küçük (0,3 puan), ama 200 ağaçlık model tek ağaçtan daha iyi sonuç vermedi. Ayar araması yapılmadı.
+- **İki değişken sonucu belirliyor.** Oturum sayısı veya süresi karıştırıldığında doğruluk 41 ve 34 puan düşüyor; yaş, cinsiyet ve konumun etkisi sıfıra yakın.
+- **WEKA ile küçük farklar normal.** scikit-learn'ün karar ağacı C4.5 değil CART kullanır, Naive Bayes da kategorik değişkenleri farklı işler.
+
+![Değişken önemi](sonuclar/degisken_onemi.png)
+
+![Karar ağacının karışıklık matrisi](sonuclar/karisiklik_matrisi.png)
+
+### Python ile çalıştırma
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python analiz.py
+```
+
+Python 3.12 veya üstü gerekir. Tablo ve grafikler `sonuclar/` klasörüne yazılır.
+
+## WEKA yöntemi
 
 1. `PlayerID` her satırda benzersiz olduğu için çıkarıldı; 12 değişken kaldı.
 2. Eksik veri kontrol edildi, eksik değer bulunmadı.
@@ -31,7 +61,7 @@ En kalabalık sınıfı (Medium) her zaman tahmin eden bir model %48,39 doğrulu
 
 WEKA çıktıları: [ön işleme](gorseller/on-isleme.png), [J48](gorseller/j48.png), [Naive Bayes](gorseller/naive-bayes.png)
 
-## Yeniden çalıştırma
+### WEKA ile yeniden çalıştırma
 
 1. WEKA Explorer'da `online_gaming_behavior_dataset.csv` dosyasını açın.
 2. **Preprocess** sekmesinde `PlayerID` değişkenini seçip **Remove** düğmesine basın.
@@ -41,7 +71,7 @@ WEKA çıktıları: [ön işleme](gorseller/on-isleme.png), [J48](gorseller/j48.
 ## Sınırlılıklar
 
 - Veri seti sentetiktir; sonuçlar gerçek oyuncu davranışını temsil etmeyebilir.
-- Yalnızca iki model denendi, ayar (hiperparametre) araması yapılmadı.
+- Ayar (hiperparametre) araması yapılmadı.
 
 ## Rapor
 
